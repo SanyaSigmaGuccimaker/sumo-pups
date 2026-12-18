@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Пупсы-сумоисты: Битва децибел</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas id="game" width="1600" height="900" aria-label="Ринг с двумя пупсами-сумоистами"></canvas>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="fighter-card left" id="card-pink">
+        <div class="avatar pink-avatar">розовый</div>
+        <div class="meter-wrap">
+          <div class="fighter-name">Пупа Розовый</div>
+          <div class="meter"><div class="meter-fill pink-fill" id="meter-pink"></div></div>
+          <div class="meter-ghost"><div id="ghost-pink"></div></div>
+        </div>
+        <div class="round-pips" id="pips-pink"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="center-hud">
+        <div class="round-label" id="round-label">РАУНД 1</div>
+        <div class="round-timer" id="round-timer">60</div>
+        <div class="match-pips">
+          <span class="pip pink-pip" data-pip="pink-0"></span>
+          <span class="pip pink-pip" data-pip="pink-1"></span>
+          <span class="pip pink-pip" data-pip="pink-2"></span>
+          <span class="center-dot"></span>
+          <span class="pip blue-pip" data-pip="blue-0"></span>
+          <span class="pip blue-pip" data-pip="blue-1"></span>
+          <span class="pip blue-pip" data-pip="blue-2"></span>
+        </div>
+      </div>
+
+      <div class="fighter-card right" id="card-blue">
+        <div class="round-pips" id="pips-blue"><span></span><span></span><span></span></div>
+        <div class="meter-wrap">
+          <div class="fighter-name">Пупа Голубой</div>
+          <div class="meter"><div class="meter-fill blue-fill" id="meter-blue"></div></div>
+          <div class="meter-ghost"><div id="ghost-blue"></div></div>
+        </div>
+        <div class="avatar blue-avatar">голубой</div>
+      </div>
+    </div>
+
+    <div class="announce" id="announce"></div>
+    <div class="hint" id="hint"></div>
+    <button class="gear" id="btn-gear" type="button">Настройки аудио</button>
+
+    <!-- Начальный экран -->
+    <section class="overlay visible" id="title-screen">
+      <div class="title-card">
+        <div class="kicker">арена «плакса-доё»</div>
+        <h1>ПУПСЫ-СУМОИСТЫ</h1>
+        <p class="subtitle">Битва децибел · три раунда · крикнет громче — столкнёт сильнее</p>
+        <div class="versus-strip">
+          <div class="mini-pup pink">РОЗ</div>
+          <div class="vs">VS</div>
+          <div class="mini-pup blue">ГОЛ</div>
+        </div>
+        <div class="title-buttons">
+          <button class="btn btn-primary" id="btn-start">Начать бой</button>
+          <button class="btn btn-ghost" id="btn-settings-title">Микрофоны и звук</button>
+        </div>
+        <p class="tiny-note">Нужны два микрофона с аудиокарты. Для проверки без микрофонов включите демо-режим в настройках.</p>
+        <p class="rotate-note">Поверните телефон горизонтально — так арена и пупсы крупнее.</p>
+      </div>
+    </section>
+
+    <!-- Настройки -->
+    <section class="overlay" id="settings-screen">
+      <div class="settings-card">
+        <h2>Настройки аудио</h2>
+        <p class="settings-note">Выберите входы с аудиокарты (по одному микрофону на пупса) и устройство вывода для звука арены.</p>
+
+        <div class="settings-grid">
+          <fieldset class="settings-player pink-panel">
+            <legend>Розовый пупс</legend>
+            <label>Микрофон / вход
+              <select id="input-pink"></select>
+            </label>
+            <label>Чувствительность: <span id="gain-pink-val">1.4</span>×</label>
+            <input type="range" id="gain-pink" min="0.4" max="4" step="0.1" value="1.4">
+            <label>Шумовой порог: <span id="floor-pink-val">-52</span> дБ</label>
+            <input type="range" id="floor-pink" min="-70" max="-25" step="1" value="-52">
+            <div class="meter"><div class="meter-fill pink-fill" id="settings-meter-pink"></div></div>
+          </fieldset>
+
+          <fieldset class="settings-player blue-panel">
+            <legend>Голубой пупс</legend>
+            <label>Микрофон / вход
+              <select id="input-blue"></select>
+            </label>
+            <label>Чувствительность: <span id="gain-blue-val">1.4</span>×</label>
+            <input type="range" id="gain-blue" min="0.4" max="4" step="0.1" value="1.4">
+            <label>Шумовой порог: <span id="floor-blue-val">-52</span> дБ</label>
+            <input type="range" id="floor-blue" min="-70" max="-25" step="1" value="-52">
+            <div class="meter"><div class="meter-fill blue-fill" id="settings-meter-blue"></div></div>
+          </fieldset>
+        </div>
+
+        <div class="settings-row">
+          <label class="wide">Вывод звука (динамик / наушники)
+            <select id="output-device"></select>
+          </label>
+          <label class="checkbox">
+            <input type="checkbox" id="demo-mode"> Демо-режим без микрофонов (клавиши Q и P — крик)
+          </label>
+        </div>
+
+        <div class="settings-actions">
+          <button class="btn btn-ghost" id="btn-refresh-devices">Обновить список</button>
+          <button class="btn btn-ghost" id="btn-test-voices">Проверить микрофоны</button>
+          <button class="btn btn-primary" id="btn-settings-save">Сохранить и закрыть</button>
+        </div>
+        <p class="tiny-note" id="settings-status"></p>
+      </div>
+    </section>
+
+    <!-- Итоги раунда/матча -->
+    <section class="overlay transparent" id="result-screen">
+      <div class="result-card" id="result-card">
+        <div class="result-title" id="result-title">Раунд</div>
+        <div class="result-sub" id="result-sub"></div>
+        <div class="result-score" id="result-score"></div>
+        <button class="btn btn-primary" id="btn-result-next">Продолжить</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>

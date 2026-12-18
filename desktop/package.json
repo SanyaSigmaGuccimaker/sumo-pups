@@ -1,0 +1,56 @@
+{
+  "name": "sumo-pups",
+  "productName": "SumoPups",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Пупсы-сумоисты: битва децибел",
+  "main": "main.cjs",
+  "author": "SanyaSigmaGuccimaker",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.mlai.sumopups",
+    "productName": "SumoPups",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "web",
+        "filter": [
+          "index.html",
+          "styles.css",
+          "src/**/*",
+          "assets/**/*",
+          "favicon.ico",
+          "robots.txt"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "SumoPups-${version}-win-x64.exe"
+    }
+  }
+}
